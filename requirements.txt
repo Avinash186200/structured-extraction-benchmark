@@ -1,7 +1,10 @@
+# Exact versions the committed results were produced and tested with.
+# pydantic's JSON Schema and error text feed token counts and repair prompts, so a different
+# version can change the numbers in results/. pyproject.toml keeps the looser minimums.
 # Runtime
-pydantic>=2.6
+pydantic==2.13.4
 # Optional real-model adapter (the `http` extra); tests use an offline fake transport
-httpx>=0.27
+httpx==0.28.1
 # Tests and lint
-pytest>=8.3
+pytest==9.1.1
 ruff==0.16.8

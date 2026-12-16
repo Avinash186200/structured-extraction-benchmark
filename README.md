@@ -75,6 +75,8 @@ one thing across the table.
 All documents are synthetic and the model is the mock (seed 0). Reproduce every table with the three
 commands below; the output is committed in [results/report.md](results/report.md), CI regenerates it
 and diffs it, and a test fails if the tables here drift from the code.
+The results were produced with pydantic 2.13.4; other versions can change token counts and the
+repair numbers, so `requirements.txt` pins it.
 
 ```bash
 sxbench generate --out data/dataset.jsonl
