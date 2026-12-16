@@ -121,7 +121,7 @@ weigh more. Per-field F1 uses that field's counts only; extra keys are not charg
 **Separators in amounts.** If both `,` and `.` appear, the last one is the decimal mark. A single `,`
 followed by exactly two digits at the end is a decimal comma (`389,12`); any other `,` groups
 thousands. Several dots group thousands (`1.234.567`); a single dot is a decimal point. So
-`7.782` reads as seven point seven, not seven thousand. The generator never writes that form.
+`7.782` reads as 7.782, not 7,782. The generator never writes that form.
 
 **Ambiguous dates are refused**, not guessed. `03/04/2026` could be 3 April or 4 March, so it never
 matches anything. The mock writes US-order dates (`MM/DD/YYYY`) some of the time, and those with a

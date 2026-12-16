@@ -56,7 +56,7 @@ flowchart LR
   G["generate<br/>(seed 7)"] --> D["200 documents<br/>+ gold answers"]
   D --> S{"strategy"}
   S -- rules --> R["regular expressions"]
-  S -- free_text / json_mode / schema --> A["adapter.complete()<br/>mock or real model"]
+  S -- free_text / json_mode / schema / schema_repair --> A["adapter.complete()<br/>mock or real model"]
   A --> P["scrape or strict parse"]
   P --> V{"Pydantic<br/>validate"}
   V -- "invalid, schema_repair,<br/>retries left" --> F["errors sent back<br/>as a new turn"] --> A

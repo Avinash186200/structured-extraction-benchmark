@@ -182,10 +182,12 @@ the layout changes.
 ## Step 10. Cost
 
 The report's cost table uses [`prices.toml`](src/sxbench/prices.toml), which has made-up prices.
-Copy it, put in what you pay, and run:
+Copy it, put in what you pay, run all five strategies once, and report with your prices:
 
 ```bash
-sxbench report --run runs/run.jsonl --prices my-prices.toml --out out/mine
+cp src/sxbench/prices.toml my-prices.toml        # then edit the numbers
+sxbench run --dataset data/dataset.jsonl --out runs/all.jsonl
+sxbench report --run runs/all.jsonl --prices my-prices.toml --out out/mine
 ```
 
 "$ per 1k exact matches" is often the more useful column: a cheap strategy that needs a person to fix
