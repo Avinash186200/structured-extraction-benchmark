@@ -90,3 +90,60 @@ def test_module_entry_point():
         check=False,
     )
     assert result.returncode == 0 and "1.0.0" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "not json\n",
+        "[1, 2]\n",
+        '{"doc_id": "x"}\n',
+        '{"doc_id": "x", "doc_type": "recipe", "style": "form", "text": "t", "gold": {}}\n',
+        '{"meta": {"seed": 1}}\n',
+    ],
+)
+def test_malformed_dataset_is_a_usage_error(tmp_path, capsys, body):
+    path = tmp_path / "d.jsonl"
+    path.write_text(body, encoding="utf-8")
+    assert main(["run", "--dataset", str(path), "--out", str(tmp_path / "r.jsonl")]) == 2
+    assert capsys.readouterr().err.startswith("sxbench: ")
+
+
+@pytest.mark.parametrize(
+    "body",
+    ["not json\n", "[1]\n", '{"doc_id": "x"}\n', '{"meta": {}}\n"just a string"\n'],
+)
+def test_malformed_run_is_a_usage_error(tmp_path, capsys, body):
+    path = tmp_path / "r.jsonl"
+    path.write_text(body, encoding="utf-8")
+    assert main(["report", "--run", str(path), "--out", str(tmp_path / "res")]) == 2
+    assert capsys.readouterr().err.startswith("sxbench: ")
+
+
+def test_run_record_with_unknown_strategy_is_refused(tmp_path, capsys):
+    good, bad = tmp_path / "r.jsonl", tmp_path / "bad.jsonl"
+    main(["run", "--n", "2", "--strategies", "rules", "--out", str(good)])
+    lines = good.read_text(encoding="utf-8").splitlines()
+    record = json.loads(lines[1])
+    record["strategy"] = "vibes"
+    bad.write_text(lines[0] + "\n" + json.dumps(record) + "\n", encoding="utf-8")
+    assert main(["report", "--run", str(bad), "--out", str(tmp_path / "res")]) == 2
+    assert "line 2" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("n", ["-3", "0", "two"])
+@pytest.mark.parametrize("command", ["generate", "run"])
+def test_n_must_be_positive(tmp_path, capsys, command, n):
+    with pytest.raises(SystemExit) as exc:
+        main([command, "--n", n, "--out", str(tmp_path / "x.jsonl")])
+    assert exc.value.code == 2
+    assert "1 or more" in capsys.readouterr().err
+    assert not (tmp_path / "x.jsonl").exists()
+
+
+def test_repeated_strategy_runs_once(tmp_path):
+    run = tmp_path / "r.jsonl"
+    assert main(["run", "--n", "3", "--strategies", "schema,rules,schema", "--out", str(run)]) == 0
+    lines = run.read_text(encoding="utf-8").splitlines()
+    assert json.loads(lines[0])["meta"]["strategies"] == ["schema", "rules"]
+    assert len(lines) == 1 + 2 * 3

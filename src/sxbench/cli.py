@@ -14,6 +14,7 @@ from .generator import Document, generate
 from .metrics import score_fields
 from .report import MOCK_NOTE, build_report, write_report
 from .runner import dataset_fingerprint, read_run, run, write_run
+from .schemas import SCHEMAS
 from .strategies import DEFAULT_MAX_RETRIES, STRATEGY_NAMES, run_strategy
 from .tokens import load_prices
 
@@ -40,21 +41,45 @@ def _read_dataset(path: Path) -> tuple[dict, list[Document]]:
     meta: dict = {}
     docs = []
     with path.open(encoding="utf-8") as fh:
-        for line in fh:
+        for number, line in enumerate(fh, start=1):
             if not line.strip():
                 continue
-            raw = json.loads(line)
-            if "meta" in raw:
-                meta = raw["meta"]
-            else:
-                docs.append(Document(**raw))
+            try:
+                raw = json.loads(line)
+                if not isinstance(raw, dict):
+                    raise TypeError("not a JSON object")
+                if "meta" in raw:
+                    meta = raw["meta"]
+                    continue
+                doc = Document(**raw)
+                if (
+                    doc.doc_type not in SCHEMAS
+                    or not isinstance(doc.gold, dict)
+                    or not isinstance(doc.text, str)
+                ):
+                    raise TypeError("unknown doc_type, or text and gold of the wrong type")
+            except (json.JSONDecodeError, TypeError) as exc:
+                raise UsageError(f"{path} line {number} is not a dataset record: {exc}") from exc
+            docs.append(doc)
+    if not docs:
+        raise UsageError(f"{path} has no documents")
     return meta, docs
+
+
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be a whole number of 1 or more, not {text!r}")
+    return value
 
 
 def _strategies(text: str) -> list[str]:
     if text == "all":
         return list(STRATEGY_NAMES)
-    names = [s.strip() for s in text.split(",") if s.strip()]
+    names = list(dict.fromkeys(s.strip() for s in text.split(",") if s.strip()))  # once each, in order
     unknown = [s for s in names if s not in STRATEGY_NAMES]
     if unknown or not names:
         raise UsageError(
@@ -126,7 +151,10 @@ def cmd_report(args: argparse.Namespace) -> int:
         tiers = load_prices(Path(args.prices) if args.prices else None)
     except (OSError, ValueError) as exc:
         raise UsageError(f"cannot read price table: {exc}") from exc
-    meta, outcomes = read_run(path)
+    try:
+        meta, outcomes = read_run(path)
+    except ValueError as exc:
+        raise UsageError(str(exc)) from exc
     if not outcomes:
         raise UsageError(f"{path} has no records")
     report = build_report(meta, outcomes, tiers)
@@ -176,14 +204,14 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("generate", help="write a seeded synthetic dataset as JSON lines")
-    p.add_argument("--n", type=int, default=DEFAULT_DOCS, help="number of documents (default 200)")
+    p.add_argument("--n", type=_positive_int, default=DEFAULT_DOCS, help="number of documents (default 200)")
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
     p.add_argument("--out", default="data/dataset.jsonl")
     p.set_defaults(func=cmd_generate)
 
     p = sub.add_parser("run", help="run strategies over a dataset")
     p.add_argument("--dataset", help="a file from `generate`; without it, generate in memory")
-    p.add_argument("--n", type=int, default=DEFAULT_DOCS)
+    p.add_argument("--n", type=_positive_int, default=DEFAULT_DOCS)
     p.add_argument("--seed", type=int, default=DEFAULT_SEED)
     p.add_argument(
         "--strategies", default="all", help=f"'all' or a comma list of {', '.join(STRATEGY_NAMES)}"

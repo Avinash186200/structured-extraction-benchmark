@@ -9,7 +9,8 @@ from pathlib import Path
 
 from .adapters.base import ModelAdapter
 from .generator import Document
-from .strategies import DEFAULT_MAX_RETRIES, Outcome, run_strategy
+from .schemas import SCHEMAS
+from .strategies import DEFAULT_MAX_RETRIES, STRATEGY_NAMES, Outcome, run_strategy
 
 
 def dataset_fingerprint(docs: Iterable[Document]) -> str:
@@ -39,15 +40,24 @@ def write_run(path: Path, meta: dict, outcomes: list[Outcome]) -> None:
 
 
 def read_run(path: Path) -> tuple[dict, list[Outcome]]:
+    """Read a run file. Raises ValueError, naming the line, for anything that is not a run record."""
     meta: dict = {}
     outcomes = []
     with path.open(encoding="utf-8") as fh:
-        for line in fh:
+        for number, line in enumerate(fh, start=1):
             if not line.strip():
                 continue
-            raw = json.loads(line)
-            if "meta" in raw:
-                meta = raw["meta"]
-            else:
-                outcomes.append(Outcome.from_dict(raw))
+            try:
+                raw = json.loads(line)
+                if not isinstance(raw, dict):
+                    raise TypeError("not a JSON object")
+                if "meta" in raw:
+                    meta = raw["meta"]
+                    continue
+                outcome = Outcome.from_dict(raw)
+                if outcome.doc_type not in SCHEMAS or outcome.strategy not in STRATEGY_NAMES:
+                    raise TypeError("unknown doc_type or strategy")
+            except (json.JSONDecodeError, TypeError, AttributeError) as exc:
+                raise ValueError(f"{path} line {number} is not a run record: {exc}") from exc
+            outcomes.append(outcome)
     return meta, outcomes
