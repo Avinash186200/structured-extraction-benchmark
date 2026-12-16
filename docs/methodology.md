@@ -109,14 +109,29 @@ weigh more. Per-field F1 uses that field's counts only; extra keys are not charg
 | --- | --- | --- |
 | `text` | Unicode NFKC, whitespace collapsed, case folded, trailing full stop removed | `Bluefen Labs.` and `bluefen  labs` |
 | `id` | spaces removed, upper case; hyphens and digits kept | `inv-20431` and `INV-20431`, but not `INV20431` |
-| `code` | upper case; `$ € £ ₹` map to `USD EUR GBP INR` | `€` and `EUR` |
-| `date` | parsed from ISO, `14 March 2026`, `Mar 14, 2026`, `14.03.2026`, `2026/03/14`, and `d/m/y` or `m/d/y` **only when unambiguous** | `Mar 14, 2026` and `2026-03-14` |
-| `money` | symbols and codes removed, separators read (below), rounded to cents | `$1,913.68`, `1.913,68 EUR` and `1913.68` |
+| `code` | upper case; `$ € £ ₹` map to `USD EUR GBP INR`, and `Rs`/`Rs.` to `INR` | `€` and `EUR` |
+| `date` | parsed from ISO, `14 March 2026`, `Mar 14, 2026` (also `Sept`), `14.03.2026`, `2026/03/14`, and `d/m/y` or `m/d/y` **only when unambiguous** | `Mar 14, 2026` and `2026-03-14` |
+| `money` | symbols, codes and `Rs`/`Rs.` removed, separators read (below), rounded to cents | `$1,913.68`, `1.913,68 EUR` and `1913.68` |
 | `number` | as money, rounded to 3 places | `41.7` and `"41.7"` |
 | `int` | as number, must be whole | `7`, `7.0` and `"7"` |
 | `bool` | `true/yes/y/1` and `false/no/n/0` | `"yes"` and `true` |
 | `enum` | case folded, spaces and underscores become hyphens | `Full Time`, `FULL_TIME` and `full-time` |
 | `list` | a set of normalised strings; a comma-separated string is split | `"Python, SQL"` and `["sql", "python"]` |
+
+**Not supported.** These forms are refused (they never match) unless the row says otherwise. The
+generator never writes them, so they do not affect the committed results, but a real model might:
+
+| Kind | Form | What happens |
+| --- | --- | --- |
+| `money` | space as thousands separator, `1 200,50` | refused |
+| `money` | code glued to the number, `USD1200` | refused |
+| `money` | apostrophe as thousands separator, `1'200.50` | refused |
+| `money` | negative in brackets, `(1,200.00)` | refused |
+| `money` | suffixes such as `1.2k`, or words such as `Rupees 5` | refused |
+| `money` | one dot as a thousands separator, `1.200` | read as 1.2 (wrong) |
+| `date` | `14th of March 2026`, `14-Mar-2026` | refused |
+| `date` | a time attached, `2026-03-14T10:00` | refused |
+| `date` | two-digit years, `14/03/26`; month and year only, `March 2026` | refused |
 
 **Separators in amounts.** If both `,` and `.` appear, the last one is the decimal mark. A single `,`
 followed by exactly two digits at the end is a decimal comma (`389,12`); any other `,` groups

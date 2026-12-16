@@ -161,3 +161,43 @@ def test_values_match_normalised_and_strict():
     assert values_match("date", "Mar 14, 2026", "2026-03-14")
     assert values_match("text", None, None)
     assert not values_match("date", "03/04/2026", "2026-03-04")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("Rs. 1,20,450.00", 120450.0), ("Rs 500", 500.0), ("rs.99.50", 99.5), ("Rs1,200", 1200.0)],
+)
+def test_rupee_prefixes(text, expected):
+    assert parse_amount(text) == expected
+
+
+def test_rs_inside_a_word_is_not_a_currency():
+    assert parse_amount("Mrs 5") is None
+
+
+def test_rs_as_a_currency_code():
+    assert norm_code("Rs.") == "INR"
+    assert norm_code("rs") == "INR"
+
+
+@pytest.mark.parametrize("text", ["4 Sept 2026", "Sept 4, 2026", "4 September 2026", "Sep 4, 2026"])
+def test_sept(text):
+    assert parse_date(text) == dt.date(2026, 9, 4)
+
+
+@pytest.mark.parametrize("text", ["1 200,50", "USD1200", "1'200.50", "(1,200.00)", "1.2k", "Rupees 5"])
+def test_unsupported_amounts_are_refused(text):
+    """Listed as unsupported in docs/methodology.md; refusing beats guessing."""
+    assert parse_amount(text) is None
+
+
+def test_single_dot_thousands_is_read_as_a_decimal():
+    """Also listed in the methodology: `1.200` reads as 1.2."""
+    assert parse_amount("1.200") == 1.2
+
+
+@pytest.mark.parametrize(
+    "text", ["14th of March 2026", "14-Mar-2026", "2026-03-14T10:00", "14/03/26", "March 2026"]
+)
+def test_unsupported_dates_are_refused(text):
+    assert parse_date(text) is None

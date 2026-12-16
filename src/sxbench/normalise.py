@@ -46,6 +46,7 @@ _MONTHS = {
     )
     for name in (full, full[:3])
 }
+_MONTHS["sept"] = 9
 _SYMBOLS = {"$": "USD", "€": "EUR", "£": "GBP", "₹": "INR"}
 _TRUE = {"true", "yes", "y", "1"}
 _FALSE = {"false", "no", "n", "0"}
@@ -84,6 +85,8 @@ def norm_code(value: object) -> str | Unparsed | None:
     if not isinstance(value, str):
         return Unparsed(repr(value))
     text = value.strip()
+    if text.casefold().rstrip(".") == "rs":
+        return "INR"
     return _SYMBOLS.get(text, text.upper())
 
 
@@ -135,7 +138,7 @@ def norm_date(value: object) -> str | Unparsed | None:
 
 
 def parse_amount(text: str) -> float | None:
-    """Read `$1,204.50`, `1.204,50 EUR`, `INR 1,20,450.00`, `1204.5`. None if unreadable.
+    """Read `$1,204.50`, `1.204,50 EUR`, `INR 1,20,450.00`, `Rs. 1,200`, `1204.5`. None if unreadable.
 
     Separator rule: if both `,` and `.` appear, the last one is the decimal mark. A lone `,` followed
     by exactly two digits at the end is a decimal comma; any other `,` groups thousands. Several dots
@@ -144,7 +147,8 @@ def parse_amount(text: str) -> float | None:
     s = norm_whitespace(text)
     for symbol in _SYMBOLS:
         s = s.replace(symbol, " ")
-    s = re.sub(r"\b(?:USD|EUR|GBP|INR|usd|eur|gbp|inr)\b", " ", s).strip()
+    s = re.sub(r"\b(?:USD|EUR|GBP|INR|usd|eur|gbp|inr)\b", " ", s)
+    s = re.sub(r"\b[Rr][Ss]\.?(?=[\s\d]|$)", " ", s).strip()  # Rs and Rs. are rupees
     negative = s.startswith("-")
     s = s.lstrip("-").strip()
     if not re.fullmatch(r"[\d.,]+", s) or not re.search(r"\d", s):
