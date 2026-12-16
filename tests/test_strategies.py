@@ -154,7 +154,7 @@ def test_problems_for_truncation_mentions_the_cut():
     assert "cut off" in problems[0] and "valid JSON" in problems[0]
 
 
-def test_rules_on_form_style_are_exact_for_most_documents(docs):
+def test_rules_are_exact_on_every_form_document(docs):
     from sxbench.metrics import score_fields
 
     forms = [d for d in docs if d.style == "form"]
