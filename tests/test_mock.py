@@ -184,3 +184,14 @@ def test_tokens_and_latency_are_positive_and_schema_costs_input(docs, mock):
 def test_fault_order_covers_the_table():
     for rates in FAULT_RATES.values():
         assert set(rates) <= set(FAULT_ORDER)
+
+
+def test_gold_key_order_does_not_change_replies(docs):
+    """A dataset read back from disk may order keys differently; replies must not change."""
+    from sxbench.generator import Document
+
+    shuffled = [Document(d.doc_id, d.doc_type, d.style, d.text, dict(sorted(d.gold.items()))) for d in docs]
+    a, b = MockModel.for_documents(docs), MockModel.for_documents(shuffled)
+    for doc in docs[:60]:
+        for mode in ("text", "json", "json_schema"):
+            assert a.complete(_request(doc, mode)) == b.complete(_request(doc, mode))

@@ -6,7 +6,7 @@ from sxbench.runner import dataset_fingerprint
 from sxbench.schemas import validate
 
 # Pinned so that any change to the generator is a visible, deliberate change.
-FINGERPRINT_SEED_7_N_200 = "b5986e741058"
+FINGERPRINT_SEED_7_N_200 = "243d297088d1"
 
 
 def test_same_seed_same_dataset():

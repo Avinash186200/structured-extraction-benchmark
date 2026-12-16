@@ -110,6 +110,16 @@ _SYMBOLS = {"USD": "$", "EUR": "€", "GBP": "£", "INR": "₹"}
 _US_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
+def rates_table() -> str:
+    """FAULT_RATES as a markdown table, for docs/methodology.md (a test keeps the two in step)."""
+    modes = list(FAULT_RATES)
+    lines = ["| Fault | " + " | ".join(f"`{m}`" for m in modes) + " |", "| --- |" + " --- |" * len(modes)]
+    for name in FAULT_ORDER:
+        cells = [f"{FAULT_RATES[m].get(name, 0.0):.2f}" for m in modes]
+        lines.append(f"| `{name}` | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 @dataclass(frozen=True)
 class Fault:
     name: str
@@ -164,7 +174,8 @@ class MockModel:
     # --- choosing faults -------------------------------------------------------------------------
 
     def _candidates(self, fault: str, doc_type: str, gold: dict) -> list[str | None]:
-        present = [f for f, v in gold.items() if v is not None]
+        fields = list(FIELD_KINDS[doc_type])  # schema order: independent of how gold was stored
+        present = [f for f in fields if gold.get(f) is not None]
         if fault == "money_string":
             return [f for f in _fields_of_kind(doc_type, {"money", "number"}) if gold[f] is not None]
         if fault == "date_format":
@@ -176,7 +187,7 @@ class MockModel:
         if fault in ("missing_field", "misread"):
             return present
         if fault == "invented":
-            return [f for f, v in gold.items() if v is None]
+            return [f for f in fields if gold.get(f) is None]
         if fault == "extra_field":
             return list(_EXTRA_KEYS[doc_type])
         return [None]
@@ -332,7 +343,8 @@ class MockModel:
         mode = request.response_format
         faults = self.faults_for_attempt(mode, doc_type, gold, document, user_turns[1:])
 
-        answer = copy.deepcopy(gold)
+        # Schema order, not the gold dict's order, so a dataset read back from disk gives the same replies.
+        answer = {name: copy.deepcopy(gold.get(name)) for name in FIELD_KINDS[doc_type]}
         for fault in faults:
             if fault.name not in SYNTAX_FAULTS:
                 self._apply_value_fault(fault, doc_type, answer, gold)
