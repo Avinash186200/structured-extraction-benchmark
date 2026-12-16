@@ -216,7 +216,7 @@ def build_report(meta: dict, outcomes: list[Outcome], tiers: list[Tier]) -> Repo
                 f"{s['f1']:.3f}",
                 f"{s['f1_strict']:.3f}",
                 _pct_ci(s["exact_match"], s["documents"]),
-                f"{s['retries'] / s['documents']:.2f}",
+                f"{s['retries'] / s['documents']:.3f}",
             ]
             for name, s in st.items()
         ],
@@ -235,7 +235,7 @@ def build_report(meta: dict, outcomes: list[Outcome], tiers: list[Tier]) -> Repo
         cost_rows.append(
             [
                 f"`{name}`",
-                f"{s['model_calls'] / s['documents']:.2f}",
+                f"{s['model_calls'] / s['documents']:.3f}",
                 f"{s['tokens_in_per_doc']:.0f}" if model else "-",
                 f"{s['tokens_out_per_doc']:.0f}" if model else "-",
                 *[f"${s['cost_per_1k_docs'][t]:.3f}" if model else "-" for t in tier_names],

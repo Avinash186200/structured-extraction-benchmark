@@ -155,7 +155,8 @@ def cmd_demo(args: argparse.Namespace) -> int:
         if name != "rules":
             print(f"reply (attempt {len(outcome.attempts)}):\n{outcome.reply}")
         for i, attempt in enumerate(outcome.attempts, start=1):
-            problems = ([attempt.parse_error] if attempt.parse_error else []) + attempt.error_categories
+            problems = ["cut off"] if attempt.truncated else []
+            problems += ([attempt.parse_error] if attempt.parse_error else []) + attempt.error_categories
             print(f"attempt {i}: {', '.join(problems) if problems else 'ok'}")
         wrong = {k: v for k, v in scores.outcomes.items() if v not in ("correct", "both_null")}
         print(

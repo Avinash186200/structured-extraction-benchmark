@@ -51,7 +51,7 @@ class HttpChatAdapter:
         self.name = f"http:{model}"
         self.model = model
         self.strict_schema = strict_schema
-        self._client = httpx.Client(
+        self._http = httpx.Client(
             base_url=base_url.rstrip("/"), headers=headers, timeout=timeout_s, transport=transport
         )
 
@@ -78,7 +78,7 @@ class HttpChatAdapter:
 
     def complete(self, request: Request) -> Reply:
         start = time.perf_counter()
-        response = self._client.post("/chat/completions", json=self.body(request))
+        response = self._http.post("/chat/completions", json=self.body(request))
         latency_ms = round((time.perf_counter() - start) * 1000, 1)
         response.raise_for_status()
         data = response.json()
@@ -101,4 +101,4 @@ class HttpChatAdapter:
         )
 
     def close(self) -> None:
-        self._client.close()
+        self._http.close()
