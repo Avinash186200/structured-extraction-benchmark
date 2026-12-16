@@ -195,3 +195,22 @@ def test_gold_key_order_does_not_change_replies(docs):
     for doc in docs[:60]:
         for mode in ("text", "json", "json_schema"):
             assert a.complete(_request(doc, mode)) == b.complete(_request(doc, mode))
+
+
+def test_readme_chance_counts(docs, mock):
+    """The README quotes these first-reply counts as chance at equal rates; keep them true."""
+    counts = {}
+    for mode in ("text", "json", "json_schema"):
+        faults = [f.name for d in docs for f in mock.draft_faults(mode, d.doc_type, d.gold, d.text)]
+        counts[mode] = (faults.count("truncate"), faults.count("misread"))
+    assert counts == {"text": (8, 23), "json": (13, 17), "json_schema": (6, 16)}
+    assert (
+        FAULT_RATES["text"]["truncate"]
+        == FAULT_RATES["json"]["truncate"]
+        == FAULT_RATES["json_schema"]["truncate"]
+    )
+    assert (
+        FAULT_RATES["text"]["misread"]
+        == FAULT_RATES["json"]["misread"]
+        == FAULT_RATES["json_schema"]["misread"]
+    )

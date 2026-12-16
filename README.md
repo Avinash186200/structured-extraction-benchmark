@@ -176,6 +176,10 @@ What the tables say, about this simulator:
 - **Some numbers are fixed by assumption.** The mock gives every format the same 3% truncation, 8%
   misread and 5% invented rates. So "repair cannot fix content errors" is built in, and the
   exact-match ceiling of about 90% is a consequence of those rates, not a finding.
+- **Some differences are chance.** On the first reply, 13 `json_mode` replies are cut off against 8
+  for `free_text` and 6 for the schema strategies, all at the same 3% rate; that is why `json_mode`
+  parses less often. The mock misreads a value in 23 free-text replies against 17 in JSON mode and
+  16 with a schema, all at the same 8% rate. Both gaps come from this seed, not from the format.
 
 Tests (`python -m pytest -q`, Windows 11, Python 3.11.9): **184 passed**. CI runs them on
 Ubuntu with Python 3.11 and 3.12.
