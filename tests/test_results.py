@@ -79,3 +79,20 @@ def test_methodology_rates_table_is_current():
     from sxbench.adapters.mock import rates_table
 
     assert rates_table() in (ROOT / "docs" / "methodology.md").read_text(encoding="utf-8")
+
+
+def test_real_model_report_has_no_mock_wording():
+    docs = generate(8, 7)
+    outcomes = run(docs, ["rules"], None)
+    text = build_report(
+        {"model": "http:x", "documents": 8, "max_retries": 2}, outcomes, load_prices()
+    ).markdown()
+    assert "`http:x`, real endpoint; settings as recorded in the run file" in text
+    assert "Simulated model" not in text
+    assert "mock seed" not in text
+    assert "sxbench generate" not in text
+
+
+def test_mock_report_keeps_the_mock_note(report):
+    text = report.markdown()
+    assert "Simulated model" in text and "mock seed 0" in text

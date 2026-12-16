@@ -132,20 +132,33 @@ class Report:
             f"${t['output_per_million']:.2f} out per million)"
             for t in self.summary["price_tiers"]
         )
-        return "\n".join(
-            [
-                "# Results",
-                "",
+        model = str(meta.get("model", ""))
+        if model.startswith("mock"):
+            header = [
                 MOCK_NOTE,
                 "",
                 f"- Dataset: {meta.get('documents')} synthetic documents, generator seed {meta.get('seed')}, "
                 f"fingerprint `{str(meta.get('dataset_sha256', ''))[:12]}`",
-                f"- Model: `{meta.get('model')}` (mock seed {meta.get('mock_seed')}), "
+                f"- Model: `{model}` (mock seed {meta.get('mock_seed')}), "
                 f"repair retries at most {meta.get('max_retries')}",
-                f"- Prices: {tiers}. Made-up example prices; edit `prices.toml`.",
+                f"- Prices: {tiers}. The shipped example prices are made up; pass your own with `--prices`.",
                 "- Reproduce: `sxbench generate --out data/dataset.jsonl && "
                 "sxbench run --dataset data/dataset.jsonl --out runs/run.jsonl && "
                 "sxbench report --run runs/run.jsonl --out results`",
+            ]
+        else:
+            header = [
+                f"- Dataset: {meta.get('documents')} documents, "
+                f"fingerprint `{str(meta.get('dataset_sha256', ''))[:12]}`",
+                f"- Model: `{model}`, real endpoint; settings as recorded in the run file. "
+                f"Repair retries at most {meta.get('max_retries')}",
+                f"- Prices: {tiers}. The shipped example prices are made up; pass your own with `--prices`.",
+            ]
+        return "\n".join(
+            [
+                "# Results",
+                "",
+                *header,
                 "",
                 "Rates show the 95% Wilson interval in brackets. Precision, recall and F1 are micro-averaged "
                 "over fields. See docs/methodology.md.",

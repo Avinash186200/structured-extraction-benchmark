@@ -6,7 +6,7 @@
 
 - Dataset: 200 synthetic documents, generator seed 7, fingerprint `243d297088d1`
 - Model: `mock` (mock seed 0), repair retries at most 2
-- Prices: `example-small` ($0.40 in, $1.60 out per million), `example-large` ($3.00 in, $12.00 out per million). Made-up example prices; edit `prices.toml`.
+- Prices: `example-small` ($0.40 in, $1.60 out per million), `example-large` ($3.00 in, $12.00 out per million). The shipped example prices are made up; pass your own with `--prices`.
 - Reproduce: `sxbench generate --out data/dataset.jsonl && sxbench run --dataset data/dataset.jsonl --out runs/run.jsonl && sxbench report --run runs/run.jsonl --out results`
 
 Rates show the 95% Wilson interval in brackets. Precision, recall and F1 are micro-averaged over fields. See docs/methodology.md.
