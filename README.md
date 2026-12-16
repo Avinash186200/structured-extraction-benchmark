@@ -181,7 +181,7 @@ What the tables say, about this simulator:
   parses less often. The mock misreads a value in 23 free-text replies against 17 in JSON mode and
   16 with a schema, all at the same 8% rate. Both gaps come from this seed, not from the format.
 
-Tests (`python -m pytest -q`, Windows 11, Python 3.11.9): **184 passed**. CI runs them on
+Tests (`python -m pytest -q`, Windows 11, Python 3.11.9): **228 passed**. CI runs them on
 Ubuntu with Python 3.11 and 3.12.
 
 ## Key concepts
