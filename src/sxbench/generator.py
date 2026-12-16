@@ -21,7 +21,6 @@ import datetime as dt
 import json
 import random
 from dataclasses import asdict, dataclass
-from pathlib import Path
 
 DOC_TYPES = ("invoice", "shipping_notice", "job_post", "support_ticket")
 STYLES = ("form", "email", "scan")
@@ -416,15 +415,3 @@ def generate(n: int = 200, seed: int = 7) -> list[Document]:
         text, gold = _RENDER[doc_type](rng, style)
         docs.append(Document(f"{doc_type[:3]}-{i:04d}", doc_type, style, text, gold))
     return docs
-
-
-def write_jsonl(docs: list[Document], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
-        for doc in docs:
-            fh.write(doc.to_json() + "\n")
-
-
-def read_jsonl(path: Path) -> list[Document]:
-    with path.open(encoding="utf-8") as fh:
-        return [Document.from_json(line) for line in fh if line.strip()]
