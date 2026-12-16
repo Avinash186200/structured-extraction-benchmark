@@ -99,13 +99,13 @@ FAULT_ORDER = (
 SYNTAX_FAULTS = {"kv_lines", "prose", "fence", "trailing_comma", "single_quotes", "truncate"}
 CONTENT_FAULTS = {"misread", "invented"}  # still valid, so no validator can flag them
 
+# Keys a model adds that the schema does not have, with the kind of value it puts there.
 _EXTRA_KEYS = {
-    "invoice": ("vendor_address", "payment_terms"),
-    "shipping_notice": ("service_level", "signature_required"),
-    "job_post": ("benefits", "seniority"),
-    "support_ticket": ("sentiment", "contact_name"),
+    "invoice": {"vendor_address": "see letterhead", "payment_terms": "Net 30"},
+    "shipping_notice": {"service_level": "standard", "signature_required": "no"},
+    "job_post": {"benefits": "health cover", "seniority": "mid-level"},
+    "support_ticket": {"sentiment": "negative", "contact_name": "not stated"},
 }
-_EXTRA_VALUES = ("Net 30", "standard", "see document", "positive", "unknown")
 _SYMBOLS = {"USD": "$", "EUR": "€", "GBP": "£", "INR": "₹"}
 _US_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
@@ -252,7 +252,7 @@ class MockModel:
         elif fault.name == "missing_field":
             answer.pop(f, None)
         elif fault.name == "extra_field":
-            answer[f] = _EXTRA_VALUES[int(c * len(_EXTRA_VALUES))]
+            answer[f] = _EXTRA_KEYS[doc_type][f]
         elif fault.name == "misread":
             answer[f] = MockModel._misread(doc_type, f, gold, c)
         elif fault.name == "invented":

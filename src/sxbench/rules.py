@@ -14,13 +14,13 @@ import re
 
 from .normalise import parse_amount, parse_date
 
-_SEP = r"\s*(?::|\s-)\s*"
+_SEP = r"[ \t]*(?::|[ \t]-)[ \t]*"  # same line only: a value pushed to the next line is missed
 
 
 def _label(text: str, *labels: str) -> str | None:
     """Value after the first line that starts with one of `labels` (any case)."""
     names = "|".join(re.escape(label) for label in labels)
-    m = re.search(rf"^\s*(?:{names}){_SEP}(\S.*?)\s*$", text, flags=re.I | re.M)
+    m = re.search(rf"^[ \t]*(?:{names}){_SEP}(\S.*?)[ \t]*$", text, flags=re.I | re.M)
     return m[1] if m else None
 
 

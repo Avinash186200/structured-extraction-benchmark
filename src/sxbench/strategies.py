@@ -29,7 +29,7 @@ DEFAULT_MAX_RETRIES = 2
 def error_category(error: dict) -> str:
     """Group a Pydantic error into the categories the report counts."""
     error_type = error["type"]
-    if error_type == "missing" or (error.get("null") and error_type.endswith("_type")):
+    if error_type == "missing" or error.get("null"):
         return "missing_required"
     if error_type == "extra_forbidden":
         return "extra_field"
@@ -58,6 +58,7 @@ class Outcome:
     doc_id: str
     doc_type: str
     style: str
+    gold: dict
     strategy: str
     model: str
     prediction: dict | None
@@ -100,6 +101,7 @@ def _outcome(doc: Document, strategy: str, model: str, parsed: ParseResult, cate
         doc.doc_id,
         doc.doc_type,
         doc.style,
+        doc.gold,
         strategy,
         model,
         parsed.value,
