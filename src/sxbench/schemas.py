@@ -157,7 +157,12 @@ def validate(doc_type: str, obj: object) -> list[dict]:
         SCHEMAS[doc_type].model_validate(obj)
     except ValidationError as exc:
         return [
-            {"loc": ".".join(str(p) for p in err["loc"]), "type": err["type"], "msg": err["msg"]}
+            {
+                "loc": ".".join(str(p) for p in err["loc"]),
+                "type": err["type"],
+                "msg": err["msg"],
+                "null": err.get("input", "") is None,  # a required field given as null
+            }
             for err in exc.errors(include_url=False)
         ]
     return []
