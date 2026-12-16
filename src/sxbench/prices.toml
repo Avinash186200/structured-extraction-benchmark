@@ -1,0 +1,15 @@
+# Example prices, in US dollars per million tokens.
+#
+# These numbers are MADE UP for illustration. They are not any provider's price list.
+# Copy this file, put in the prices you actually pay, and pass it with:
+#   sxbench report --prices my-prices.toml ...
+#
+# Each [tiers.<name>] section becomes one cost column in the report.
+
+[tiers.example-small]
+input_per_million = 0.40
+output_per_million = 1.60
+
+[tiers.example-large]
+input_per_million = 3.00
+output_per_million = 12.00
