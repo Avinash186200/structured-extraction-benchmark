@@ -87,7 +87,7 @@ def test_real_model_report_has_no_mock_wording():
     text = build_report(
         {"model": "http:x", "documents": 8, "max_retries": 2}, outcomes, load_prices()
     ).markdown()
-    assert "`http:x`, real endpoint; settings as recorded in the run file" in text
+    assert "`http:x`, not the mock; settings as recorded in the run file" in text
     assert "Simulated model" not in text
     assert "mock seed" not in text
     assert "sxbench generate" not in text

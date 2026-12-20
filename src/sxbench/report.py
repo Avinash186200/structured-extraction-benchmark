@@ -150,7 +150,7 @@ class Report:
             header = [
                 f"- Dataset: {meta.get('documents')} documents, "
                 f"fingerprint `{str(meta.get('dataset_sha256', ''))[:12]}`",
-                f"- Model: `{model}`, real endpoint; settings as recorded in the run file. "
+                f"- Model: `{model}`, not the mock; settings as recorded in the run file. "
                 f"Repair retries at most {meta.get('max_retries')}",
                 f"- Prices: {tiers}. The shipped example prices are made up; pass your own with `--prices`.",
             ]
