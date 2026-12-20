@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "structured-extraction-benchmark"
-version = "1.0.0"
+version = "1.0.1"
 description = "Compare strategies for turning messy text into schema-valid JSON with an LLM. Offline, seeded and keyless by default."
 readme = "README.md"
 license = "MIT"

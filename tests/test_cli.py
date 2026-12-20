@@ -89,7 +89,7 @@ def test_module_entry_point():
         env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
         check=False,
     )
-    assert result.returncode == 0 and "1.0.0" in result.stdout
+    assert result.returncode == 0 and "1.0.1" in result.stdout
 
 
 @pytest.mark.parametrize(
