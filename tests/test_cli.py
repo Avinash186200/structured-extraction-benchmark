@@ -131,6 +131,27 @@ def test_run_record_with_unknown_strategy_is_refused(tmp_path, capsys):
     assert "line 2" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    ("key", "value", "reason"),
+    [
+        ("gold", [1, 2], "gold is not a JSON object"),
+        ("gold", None, "gold is not a JSON object"),
+        ("prediction", "a string", "prediction is neither a JSON object nor null"),
+        ("prediction", [1], "prediction is neither a JSON object nor null"),
+    ],
+)
+def test_run_record_with_wrong_gold_or_prediction_shape_is_refused(tmp_path, capsys, key, value, reason):
+    good, bad = tmp_path / "r.jsonl", tmp_path / "bad.jsonl"
+    main(["run", "--n", "2", "--strategies", "rules", "--out", str(good)])
+    lines = good.read_text(encoding="utf-8").splitlines()
+    record = json.loads(lines[1])
+    record[key] = value
+    bad.write_text(lines[0] + "\n" + json.dumps(record) + "\n", encoding="utf-8")
+    assert main(["report", "--run", str(bad), "--out", str(tmp_path / "res")]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("sxbench: ") and "line 2" in err and reason in err
+
+
 @pytest.mark.parametrize("n", ["-3", "0", "two"])
 @pytest.mark.parametrize("command", ["generate", "run"])
 def test_n_must_be_positive(tmp_path, capsys, command, n):

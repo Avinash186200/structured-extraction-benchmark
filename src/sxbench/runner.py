@@ -57,6 +57,10 @@ def read_run(path: Path) -> tuple[dict, list[Outcome]]:
                 outcome = Outcome.from_dict(raw)
                 if outcome.doc_type not in SCHEMAS or outcome.strategy not in STRATEGY_NAMES:
                     raise TypeError("unknown doc_type or strategy")
+                if not isinstance(outcome.gold, dict):
+                    raise TypeError("gold is not a JSON object")
+                if outcome.prediction is not None and not isinstance(outcome.prediction, dict):
+                    raise TypeError("prediction is neither a JSON object nor null")
             except (json.JSONDecodeError, TypeError, AttributeError) as exc:
                 raise ValueError(f"{path} line {number} is not a run record: {exc}") from exc
             outcomes.append(outcome)
